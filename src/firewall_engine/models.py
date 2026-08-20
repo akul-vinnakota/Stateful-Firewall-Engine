@@ -18,6 +18,8 @@ class Packet:
     dst_port: int
     protocol: str
     payload: bytes = b""
+    tcp_flags: tuple[str, ...] = ()
+    packet_length: int = 0
     timestamp: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc)
     )
@@ -39,12 +41,28 @@ class Packet:
         if not isinstance(self.payload, bytes):
             raise TypeError("payload must be stored as bytes")
 
+        if not isinstance(self.packet_length, int):
+            raise TypeError("packet_length must be an integer")
+
+        if self.packet_length < 0:
+            raise ValueError("packet_length cannot be negative")
+
         if self.timestamp.tzinfo is None:
             raise ValueError("timestamp must include timezone information")
+
+        if normalized_protocol != "TCP" and self.tcp_flags:
+            raise ValueError(
+                "tcp_flags can only be set for TCP packets"
+            )
 
         object.__setattr__(self, "src_ip", validated_src_ip)
         object.__setattr__(self, "dst_ip", validated_dst_ip)
         object.__setattr__(self, "protocol", normalized_protocol)
+        object.__setattr__(
+            self,
+            "tcp_flags",
+            tuple(flag.upper() for flag in self.tcp_flags),
+        )
 
     @staticmethod
     def _validate_port(field_name: str, port: int) -> None:

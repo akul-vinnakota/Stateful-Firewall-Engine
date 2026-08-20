@@ -24,6 +24,8 @@ def create_event(
             "port": packet.dst_port,
         },
         "protocol": packet.protocol,
+        "tcp_flags": list(packet.tcp_flags),
+        "packet_length": packet.packet_length,
         "action": decision.action,
         "rule_name": decision.rule_name,
         "reason": decision.reason,
